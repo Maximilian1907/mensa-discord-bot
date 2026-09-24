@@ -13,18 +13,19 @@ on:
         default: 'false'
         type: boolean
 
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   check-speiseplan:
     runs-on: ubuntu-latest
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-    
     steps:
       - name: 📥 Repository auschecken
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 🐍 Python einrichten
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: 'pip'
@@ -33,7 +34,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: 📂 Letzten State laden
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             last_plan_hash.txt
@@ -52,9 +53,17 @@ jobs:
             python scrape_mensa.py
           fi
 
+      # GitHub deaktiviert Cron-Workflows nach 60 Tagen ohne Repo-Aktivität.
+      # Das Re-Enable per API setzt diesen Timer zurück.
+      - name: ♻️ Workflow aktiv halten
+        if: always() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/mensa_check.yml/enable"
+
       - name: 💾 State speichern
-        if: always()
-        uses: actions/cache/save@v4
+        if: always() && hashFiles('last_plan_hash.txt') != ''
+        uses: actions/cache/save@v5
         with:
           path: |
             last_plan_hash.txt
