@@ -16,7 +16,7 @@
 - **Automatisches Scraping**: Überwacht dynamisch die WordPress/AJAX-Endpoints der Mensa-Website.
 - **Smart Update Detection**: Integriertes State-Management via `SHA256`-Hashing. Postet nur, wenn sich der Speiseplan oder die Angebote wirklich geändert haben.
 - **Rich Discord Embeds**: 
-  - Farbcodierte Darstellung je nach Hauptgericht.
+  - Farbcodierte Darstellung je nach Hauptgericht eingerichtet.
   - Automatische Erkennung von veganen und vegetarischen Optionen.
   - Extraktion von Preisen (Studierende / Gäste) und Inhaltsstoffen.
 - **Angebots-Tracking**: Erfasst neben den Tagesgerichten auch Aktions-Banner und die "Angebote der Woche" (Currywurst, Pasta, Pizza).
